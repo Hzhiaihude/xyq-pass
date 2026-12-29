@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         小云雀图视下载
-// @namespace    https://github.com/workbuddy/xyq-nomark-v8-daily
-// @version      8.0.3
-// @author       WorkBuddy
+// @namespace    https://github.com/Hzhiaihude/xyq-nomark-v8-daily
+// @version      8.0.4
+// @author       Hzhiaihude
 // @downloadURL  https://cdn.jsdelivr.net/gh/Hzhiaihude/xyq-pass@main/xiaoyunque-v8.user.js
 // @updateURL    https://cdn.jsdelivr.net/gh/Hzhiaihude/xyq-pass@main/xiaoyunque-v8.user.js
 // @match        *://xyq.jianying.com/*
