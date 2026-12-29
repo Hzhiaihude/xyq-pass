@@ -1,8 +1,7 @@
 // ==UserScript==
-// @name         小云雀图视下载 V8每日密码版
+// @name         小云雀图视下载
 // @namespace    https://github.com/workbuddy/xyq-nomark-v8-daily
-// @version      8.0.2
-// @description  每日密码版 + 图片/视频无水印下载：每天自动重置，解锁密码由管理者每日更新到 GitHub 仓库(GitHub API 直读 xyq-pass.txt，自动解码 base64)，日期不符或密码源未更新一律拒绝解锁；未解锁不创建任何UI。解锁后可用文件名列表批量下载、hover就地下载、下载记录持久化、诊断条、复制链接；视频Hook页面fetch/XHR/SSE响应与<video>标签，提取origin_video/download_url/play_addr/流地址，清理lr水印参数并把cd水印位置0，无水印优先、失败回退原流；精确域名注入。
+// @version      8.0.3
 // @author       WorkBuddy
 // @downloadURL  https://cdn.jsdelivr.net/gh/Hzhiaihude/xyq-pass@main/xiaoyunque-v8.user.js
 // @updateURL    https://cdn.jsdelivr.net/gh/Hzhiaihude/xyq-pass@main/xiaoyunque-v8.user.js
@@ -34,7 +33,7 @@
     let diagEl = null;
     let activeTab = 'all'; // all | image | video
 
-    function log(...a) { console.log('[XYQ-V8.2]', ...a); }
+    function log(...a) { console.log('[小云雀图视下载]', ...a); }
 
     // 严格域名 gate：只认小云雀自己的域名，排除即梦(jimeng.jianying.com)、B站等所有其它站点
     const XYQ_HOST = /^(xyq\.jianying\.com|xiaoyunque\.jianying\.com|www\.xiaoyunque\.com)$/i;
@@ -78,7 +77,7 @@
         if (diagLogs.length > 80) diagLogs.pop();
         if (diagBox && diagBox.style.display === 'block') renderDiag();
     }
-    function setDiag(msg) { if (diagEl) diagEl.textContent = '小云雀V8.0.2 · ' + msg; }
+    function setDiag(msg) { if (diagEl) diagEl.textContent = msg; }
     function renderDiag() {
         if (!diagBox) return;
         diagBox.innerHTML = diagLogs.length ? diagLogs.map(escapeHtml).join('<br>') : '暂无记录。';
@@ -89,7 +88,7 @@
 
     /* ==================== 通用工具 ==================== */
     function notify(msg) {
-        try { GM_notification({ text: msg, title: '小云雀 V8.0.2', timeout: 3000 }); } catch (e) {}
+        try { GM_notification({ text: msg, title: '小云雀图视下载', timeout: 3000 }); } catch (e) {}
         showToast(msg);
         setDiag(msg);
     }
@@ -525,9 +524,7 @@
         if (!vis.length) {
             const empty = document.createElement('div');
             empty.style.cssText = 'padding:14px 10px;color:#999;font-size:12px;text-align:center;';
-            empty.textContent = activeTab === 'video'
-                ? '暂未抓到视频：打开视频生成/播放后会自动收录，也可点「扫描素材」。'
-                : '暂无素材，点「扫描素材」或悬停图片/视频。';
+            empty.textContent = '暂无素材';
             listEl.appendChild(empty);
             updateCount();
             return;
@@ -553,7 +550,6 @@
             if (a.type === 'video' && a.tag) {
                 const tag = document.createElement('span');
                 tag.textContent = a.tag;
-                tag.title = a.tag === '净源' ? 'URL 无水印控制参数' : (a.tag === '可去水印' ? '已识别 lr/cd 水印位，下载时优先清洗' : '页面原始流，可能含烧录水印');
                 tag.style.cssText = 'flex:none;font-size:10px;padding:1px 5px;border-radius:4px;background:' +
                     (a.tag === '净源' ? '#e8f8f0;color:#1a8a5a' : a.tag === '可去水印' ? '#fff3e0;color:#d66a00' : '#f0f0f0;color:#777') + ';';
                 row.append(cb, idx, name, tag);
@@ -575,7 +571,7 @@
             listEl.appendChild(row);
         });
         updateCount();
-        if (statEl) statEl.textContent = `图 ${assets.filter(a => a.type === 'image').length} · 视 ${assets.filter(a => a.type === 'video').length} · ✓已下载 ${assets.filter(isDownloaded).length} / 记录总数 ${dlCount()} · 跨刷新保留`;
+        if (statEl) statEl.textContent = `图 ${assets.filter(a => a.type === 'image').length} · 视 ${assets.filter(a => a.type === 'video').length} · ✓${assets.filter(isDownloaded).length}/${dlCount()}`;
     }
 
     /* ==================== 下载 ==================== */
@@ -635,7 +631,7 @@
     /* ==================== 面板 UI ==================== */
     function buildPanel() {
         toggle = document.createElement('div');
-        toggle.title = '小云雀 V8.0.2：每日密码 + 图片/视频无水印下载';
+        toggle.title = '小云雀图视下载';
         toggle.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483644;width:56px;height:46px;border-radius:23px;background:#ff7a1a;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.3);font-size:13px;font-weight:bold;user-select:none;';
         toggle.textContent = '⬇V8';
         document.body.appendChild(toggle);
@@ -646,7 +642,7 @@
         const head = document.createElement('div');
         head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#ff7a1a;color:#fff;font-weight:bold;';
         const htitle = document.createElement('span');
-        htitle.textContent = '小云雀 V8.0.2 · 图视下载 + 每日密码';
+        htitle.textContent = '小云雀图视下载';
         const close = document.createElement('span');
         close.textContent = '✕';
         close.style.cssText = 'cursor:pointer;';
@@ -686,12 +682,8 @@
             mkBtn('复制链接', copySelectedUrls),
             mkBtn('诊断', () => { if (diagBox) { diagBox.style.display = diagBox.style.display === 'block' ? 'none' : 'block'; renderDiag(); } }),
             mkBtn('清除下载记录', clearDownloadRecord),
-            mkBtn('🔒今日锁定', lockNow)
+            mkBtn('🔒锁定', lockNow)
         );
-
-        const tip = document.createElement('div');
-        tip.textContent = '视频自动去 lr/cd 水印参数并优先下载净源；若水印已烧录进 MP4 像素则无法去除（标「页面流」）。✓=已下载（跨刷新保留）。';
-        tip.style.cssText = 'padding:6px 10px;font-size:11px;color:#888;background:#fafafa;border-bottom:1px solid #eee;';
 
         statEl = document.createElement('div');
         statEl.style.cssText = 'padding:5px 10px;font-size:11px;color:#22a06b;background:#f3fbf6;border-bottom:1px solid #eee;';
@@ -710,7 +702,7 @@
         dl.id = '__v7_dlbtn';
         foot.append(countEl, dl);
 
-        panel.append(head, tabs, bar, bar2, tip, statEl, listEl, diagBox, foot);
+        panel.append(head, tabs, bar, bar2, statEl, listEl, diagBox, foot);
         document.body.appendChild(panel);
 
         toggle.onclick = () => {
@@ -725,12 +717,12 @@
         if (!list.length) { notify('先勾选要复制链接的素材'); return; }
         const preferOrigin = sourceSel.value === 'origin';
         const urls = list.map(a => (preferOrigin && a.type === 'video' && a.cleanUrl) ? a.cleanUrl : a.url);
-        try { GM_setClipboard(urls.join('\n')); notify('已复制 ' + urls.length + ' 条链接' + (preferOrigin ? '（视频优先无水印版）' : '')); }
+        try { GM_setClipboard(urls.join('\n')); notify('已复制 ' + urls.length + ' 条链接'); }
         catch (e) { notify('复制失败：' + e.message); }
     }
 
     function clearDownloadRecord() {
-        if (!confirm('确定清除所有下载记录吗？清除后所有素材会重新显示为未下载。')) return;
+        if (!confirm('确定清除所有下载记录？')) return;
         dlRecord = Object.create(null);
         saveRecord();
         assets.forEach(a => { if (a.status === '✓') a.status = ''; });
@@ -798,9 +790,8 @@
         hoverMenu = document.createElement('div');
         hoverMenu.style.cssText = 'position:fixed;z-index:2147483643;display:none;width:186px;background:#fff;border:1px solid #e6e6e6;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px;font:13px/1.4 -apple-system,"Microsoft YaHei",sans-serif;color:#222;';
         hoverMenu.innerHTML =
-            '<div style="font-size:12px;color:#888;padding:2px 4px 6px;">选择下载源</div>' +
             '<button data-k="origin" style="display:block;width:100%;text-align:left;border:0;background:#fff5ee;color:#d64f00;border-radius:7px;padding:7px 9px;margin-bottom:5px;cursor:pointer;font-size:13px;">无水印优先</button>' +
-            '<button data-k="same" style="display:block;width:100%;text-align:left;border:0;background:#f5f5f5;color:#333;border-radius:7px;padding:7px 9px;cursor:pointer;font-size:13px;">页面同款（原样）</button>';
+            '<button data-k="same" style="display:block;width:100%;text-align:left;border:0;background:#f5f5f5;color:#333;border-radius:7px;padding:7px 9px;cursor:pointer;font-size:13px;">页面同款</button>';
         document.body.appendChild(hoverMenu);
 
         hoverBtn.addEventListener('mouseenter', () => { btnHover = true; clearTimeout(hideTimer); });
@@ -852,7 +843,7 @@
             const done = isDownloaded(probe);
             hoverBtn.textContent = t.type === 'video' ? (done ? '✓' : '🎬') : (done ? '✓' : '⬇');
             setDiag('抓到' + t.kind + ' ' + t.w + 'x' + t.h + ' · ' + urlCore(t.url) +
-                (t.type === 'video' ? ' · ' + videoTag(t.url) : '') + ' · ' + (done ? '✓已下载过' : '点按钮选源下载'));
+                (t.type === 'video' ? ' · ' + videoTag(t.url) : '') + (done ? ' · ✓' : ''));
             hoverBtn.style.display = 'flex';
         });
         document.addEventListener('mouseout', e => {
@@ -874,7 +865,7 @@
         const ok = await downloadAsset(a, preferOrigin);
         hoverBtn.textContent = ok ? '✓' : '!';
         hoverBtn.style.background = ok ? '#22a06b' : '#d32f2f';
-        if (ok) notify('已下载' + (isVideo ? '视频' : '图片') + (preferOrigin ? '（无水印优先）' : ''));
+        if (ok) notify('已下载');
         setTimeout(resetHoverBtn, 1600);
     }
 
@@ -970,13 +961,12 @@
         const card = document.createElement('div');
         card.style.cssText = 'width:340px;max-width:90vw;background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.35);color:#222;';
         card.innerHTML =
-            '<div style="font-size:16px;font-weight:bold;margin-bottom:8px;">🔒 小云雀 V8.0.2 · 今日密码</div>' +
-            '<div style="color:#666;font-size:12px;margin-bottom:6px;">今天是 <b>' + todayStr() + '</b>。密码每天更新，请向管理者索取今日密码。</div>' +
-            '<div style="color:#999;font-size:11px;margin-bottom:14px;">解锁时会实时校验在线密码源，当天有效，次日自动失效。</div>' +
-            '<input id="__v8_pwd" type="password" autocomplete="off" placeholder="输入今日密码" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ddd;border-radius:7px;font-size:14px;margin-bottom:10px;">' +
+            '<div style="font-size:16px;font-weight:bold;margin-bottom:8px;">🔒 小云雀图视下载</div>' +
+            '<div style="color:#666;font-size:13px;margin-bottom:14px;">请向管理员索取密码</div>' +
+            '<input id="__v8_pwd" type="password" autocomplete="off" placeholder="输入密码" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ddd;border-radius:7px;font-size:14px;margin-bottom:10px;">' +
             '<div id="__v8_err" style="color:#d32f2f;font-size:12px;min-height:18px;margin-bottom:8px;">' + (errMsg || '') + '</div>' +
             '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
-            '<button id="__v8_ok" style="border:0;background:#ff7a1a;color:#fff;border-radius:7px;padding:8px 18px;cursor:pointer;font-weight:bold;">校验并解锁</button>' +
+            '<button id="__v8_ok" style="border:0;background:#ff7a1a;color:#fff;border-radius:7px;padding:8px 18px;cursor:pointer;font-weight:bold;">解锁</button>' +
             '</div>';
         wrap.appendChild(card);
         document.body.appendChild(wrap);
@@ -987,24 +977,23 @@
         const okBtn = card.querySelector('#__v8_ok');
         const submit = async () => {
             const p = i1.value.trim();
-            if (!p) { err.textContent = '请输入今日密码'; return; }
+            if (!p) { err.textContent = '请输入密码'; return; }
             okBtn.disabled = true; okBtn.textContent = '校验中…';
             try {
                 const cred = await fetchTodayCredential();
                 if (cred.date !== todayStr()) {
-                    err.textContent = '密码源未更新（仍是 ' + cred.date + '），请让管理者更新今日密码';
+                    err.textContent = '密码已失效，请向管理员索取密码';
                     return;
                 }
-                if (p !== cred.pass) { err.textContent = '今日密码错误'; i1.value = ''; i1.focus(); return; }
+                if (p !== cred.pass) { err.textContent = '密码错误，请向管理员索取密码'; i1.value = ''; i1.focus(); return; }
                 closeLockUI();
                 setUnlockDay(todayStr());
                 setSessionUnlocked(true);
                 unlockNow();
-                notify('今日密码校验通过，图片/视频下载已启用，当天免输，次日自动重置');
             } catch (e) {
                 err.textContent = e.message;
             } finally {
-                okBtn.disabled = false; okBtn.textContent = '校验并解锁';
+                okBtn.disabled = false; okBtn.textContent = '解锁';
             }
         };
         okBtn.onclick = submit;
@@ -1026,23 +1015,23 @@
         diagEl.id = '__xyq_v8_diag';
         diagEl.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;background:#0b0b0b;color:#00ff88;padding:6px 12px;font:bold 12px/1.4 monospace;border:1px solid #00ff88;border-radius:0 0 6px 0;max-width:90vw;pointer-events:none;';
         document.body.appendChild(diagEl);
-        setDiag('V8.0.2 · ' + todayStr() + ' 已解锁 · 图 ' + assets.filter(a => a.type === 'image').length + ' / 视 ' + assets.filter(a => a.type === 'video').length + ' · ✓已下载 ' + dlCount() + ' · 次日自动重置');
+        setDiag('图 ' + assets.filter(a => a.type === 'image').length + ' / 视 ' + assets.filter(a => a.type === 'video').length + ' · ✓' + dlCount());
     }
 
     function unlockNow() {
         if (unlocked) return;
         unlocked = true;
-        dlog('脚本启动 ' + location.href + ' · 今日 ' + todayStr());
+        dlog('启动 ' + location.href);
         buildPanel();
         buildHoverUI();
         buildDiagBar();
-        console.log('%c[小云雀 V8.0.2] 已解锁：每日密码 + 图片/视频无水印下载 + 下载记录持久化', 'color:#ff7a1a;font-weight:bold;');
+        console.log('[小云雀图视下载] 已解锁');
     }
 
     function boot() {
         if (!document.body) { setTimeout(boot, 60); return; }
         // 严格域名 gate：只在小云雀域名注入，避免与即梦脚本互相串台、避免在B站等无关页面产生网络压力
-        if (!isXyqHost()) { console.log('[XYQ-V8.2] skip non-target host', location.hostname); return; }
+        if (!isXyqHost()) { console.log('[小云雀图视下载] skip non-target host', location.hostname); return; }
         if (getUnlockDay() === todayStr() && isSessionUnlocked()) { unlockNow(); return; }  // 当天已解锁
         if (getUnlockDay() === todayStr()) { setSessionUnlocked(true); unlockNow(); return; } // 当天已校验过
         showLockUI();   // 新的一天 / 首次运行：要求输入今日密码
@@ -1054,6 +1043,6 @@
         installHooks();
         boot();
     } else {
-        console.log('[XYQ-V8.2] skip non-target host', location.hostname);
+        console.log('[小云雀图视下载] skip non-target host', location.hostname);
     }
 })();
